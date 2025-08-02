@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Activity, ACTIVITY_TYPES, ActivityFilters } from "@/types/crm";
+import { Activity, ACTIVITY_TYPES, ActivityFilters, ActivityType } from "@/types/crm";
 import { ActivityItem } from "./ActivityItem";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -159,7 +159,7 @@ export function ActivityTimeline({ activities, className, showFilters = true }: 
                       key={type}
                       variant={filters.type === type ? "default" : "secondary"}
                       size="sm"
-                      onClick={() => setFilters({ ...filters, type: type as any })}
+                      onClick={() => setFilters({ ...filters, type: type as ActivityType })}
                       className={filters.type === type ? "bg-blue-600 hover:bg-blue-700 text-white" : "text-gray-600 hover:text-gray-900"}
                     >
                       {config.label} ({count})

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Company, Contact, Activity, INDUSTRIES, LEAD_STAGES, LANGUAGE_FLAGS, LeadStage } from "@/types/crm";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ActivityTimeline } from "./ActivityTimeline";
 import { ActionButtons } from "./ActionButtons";
@@ -59,7 +58,7 @@ export function CompanyProfile({ company, contacts, activities }: CompanyProfile
     return `Active ${Math.floor(diffInMinutes / 1440)} days ago`;
   };
   
-  const handleAction = (action: string, data?: any) => {
+  const handleAction = (action: string, data?: unknown) => {
     console.log('Action:', action, 'Data:', data);
     // Here you would implement the actual action handling
     // For now, we'll just log it

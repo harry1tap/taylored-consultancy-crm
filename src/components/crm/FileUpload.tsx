@@ -39,48 +39,12 @@ export function FileUpload({
   compact = false
 }: FileUploadProps) {
   const [isDragOver, setIsDragOver] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
   const [errors, setErrors] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const validateFiles = (files: File[]): { validFiles: File[], errors: string[] } => {
-    const validFiles: File[] = [];
-    const newErrors: string[] = [];
-
-    if (uploadedFiles.length + files.length > maxFiles) {
-      newErrors.push(`Maximum ${maxFiles} files allowed. You can upload ${maxFiles - uploadedFiles.length} more file(s).`);
-      return { validFiles, errors: newErrors };
-    }
-
-    files.forEach(file => {
-      // Check file size
-      if (file.size > maxFileSize * 1024 * 1024) {
-        newErrors.push(`${file.name}: File size must be under ${maxFileSize}MB`);
-        return;
-      }
-
-      // Check file type
-      if (!allowedTypes.includes(file.type)) {
-        newErrors.push(`${file.name}: File type not supported`);
-        return;
-      }
-
-      // Check for duplicates
-      if (uploadedFiles.some(f => f.name === file.name)) {
-        newErrors.push(`${file.name}: File already uploaded`);
-        return;
-      }
-
-      validFiles.push(file);
-    });
-
-    return { validFiles, errors: newErrors };
-  };
 
   const simulateUpload = useCallback(async (files: File[]) => {
-    setIsUploading(true);
-    
     // Simulate upload progress
     for (const file of files) {
       const fileId = `${file.name}-${Date.now()}`;
@@ -100,14 +64,35 @@ export function FileUpload({
         });
       }, 1000);
     }
-    
-    setIsUploading(false);
   }, []);
 
   const handleFiles = useCallback(async (files: File[]) => {
     setErrors([]);
     
-    const { validFiles, errors } = validateFiles(files);
+    // Move validateFiles inside to avoid dependency issues
+    const validateFilesLocal = (filesToValidate: File[]): { validFiles: File[], errors: string[] } => {
+      const validFiles: File[] = [];
+      const newErrors: string[] = [];
+
+      if (uploadedFiles.length + filesToValidate.length > maxFiles) {
+        newErrors.push(`Maximum ${maxFiles} files allowed. You can upload ${maxFiles - uploadedFiles.length} more files.`);
+        return { validFiles, errors: newErrors };
+      }
+
+      filesToValidate.forEach(file => {
+        if (!allowedTypes.includes(file.type)) {
+          newErrors.push(`${file.name}: File type not allowed. Allowed types: ${allowedTypes.join(', ')}`);
+        } else if (file.size > maxFileSize * 1024 * 1024) {
+          newErrors.push(`${file.name}: File size too large. Maximum size: ${maxFileSize}MB`);
+        } else {
+          validFiles.push(file);
+        }
+      });
+
+      return { validFiles, errors: newErrors };
+    };
+    
+    const { validFiles, errors } = validateFilesLocal(files);
     
     if (errors.length > 0) {
       setErrors(errors);
@@ -118,7 +103,7 @@ export function FileUpload({
       await simulateUpload(validFiles);
       onFileUpload(validFiles);
     }
-  }, [onFileUpload, validateFiles, simulateUpload]);
+  }, [onFileUpload, simulateUpload, uploadedFiles.length, maxFiles, allowedTypes, maxFileSize]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -195,13 +180,6 @@ export function FileUpload({
     }
   };
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
 
   if (compact) {
     return (

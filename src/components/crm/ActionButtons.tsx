@@ -11,7 +11,7 @@ interface ActionButtonsProps {
   primaryContactName?: string;
   primaryContactEmail?: string;
   primaryContactPhone?: string;
-  onAction: (action: string, data?: any) => void;
+  onAction: (action: string, data?: unknown) => void;
   className?: string;
   layout?: "horizontal" | "vertical" | "grid";
 }

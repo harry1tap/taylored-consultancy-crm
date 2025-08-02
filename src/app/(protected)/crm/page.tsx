@@ -4,18 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { AddCompanyModal } from "@/components/crm/AddCompanyModal";
 import { mockCompanies, mockCRMStats, getPrimaryContact } from "@/lib/mockData";
-import { Company, CompanyFilters, INDUSTRIES, LEAD_STAGES, LeadStage, IndustryType } from "@/types/crm";
+import { CompanyFilters, INDUSTRIES, LEAD_STAGES, LeadStage, IndustryType } from "@/types/crm";
 import { cn } from "@/lib/utils";
 
 export default function CRMPage() {
   const [filters, setFilters] = useState<CompanyFilters>({});
-  const [companies, setCompanies] = useState<Company[]>(mockCompanies);
-  const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const companiesPerPage = 10;
+  const companies = mockCompanies;
 
   const filteredCompanies = companies.filter(company => {
     if (filters.leadStage && company.leadStage !== filters.leadStage) return false;

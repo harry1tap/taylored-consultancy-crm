@@ -1,4 +1,4 @@
-import { Company, Contact, Activity, CRMStats, ChatMessage, IndustryType, LeadStage, StageHistoryEntry } from "@/types/crm";
+import { Company, Contact, Activity, CRMStats } from "@/types/crm";
 
 export const mockCompanies: Company[] = [
   {
